@@ -1,0 +1,74 @@
+# This program is about the different parts of the vehicle being run autonomously.
+class AutonomousVehicle:
+
+    def __init__(self):
+        print("Autonomous Vehicle")
+
+    # Sensor imput is simulated for the datas below
+    def collect_sensor_data(self):
+        camera_data = "camera_frame"
+        lidar_data = "lidar_points"
+        radar_data = "radar_signals"
+        gps_data = "gps_location"
+
+        return camera_data, lidar_data, radar_data, gps_data
+
+       # Camera images preprocessed
+    def preprocess_data(self, camera_data):
+        # Example preprocessing for camera image
+        print("Preprocessing sensor data")
+        processed_data = camera_data
+        return processed_data
+
+      # The output of the object is detected simultaneously
+    def object_detection(self, processed_data):
+        detected_objects = ["car", "pedestrian", "traffic_light"]
+        print("Detected Objects:", detected_objects)
+        return detected_objects
+
+    # The lane is detected simultaneously
+    def lane_detection(self):
+        lane_status = "lane detected"
+        print(lane_status)
+        return lane_status
+
+     # Movement of the object is predicted for three components
+    def prediction(self, detected_objects):
+        predictions = { "car": "moving forward","pedestrian": "crossing road", "traffic_light": "red"}
+        print("Predictions:", predictions)
+        return predictions
+
+    # Makes decisions using logic
+    def planning(self, predictions):
+        if predictions["traffic_light"] == "red":
+            action = "stop"
+        elif predictions["pedestrian"] == "crossing road":
+            action = "brake"
+        else:
+            action = "move forward"
+
+        print("Planned Action:", action)
+        return action
+
+    # Vehicle control has conversions
+    def control(self, action):
+        if action == "stop":
+            print("Applying brakes")
+        elif action == "brake":
+            print("Slowing down")
+        else:
+            print("Accelerating forward")
+
+    # Pipeline runs the code below
+    def run_pipeline(self):
+        camera, lidar, radar, gps = self.collect_sensor_data()
+        processed_data = self.preprocess_data(camera)
+        objects = self.object_detection(processed_data)
+        self.lane_detection()
+        predictions = self.prediction(objects)
+        action = self.planning(predictions)
+        self.control(action)
+
+# The vehicle pipeline runs the Autonomous Vehicle shown above
+vehicle = AutonomousVehicle()
+vehicle.run_pipeline()
