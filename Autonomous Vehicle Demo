@@ -1,2 +1,12 @@
 # This is the downloadable website to see the Autonomy Stack Demo
 file:///C:/Users/velos/Downloads/autonomous_vehicle_demo.html
+
+# Hazard — Drops a slow obstacle in your lane; the AV brakes and attempts a lane change
+# Ped X-ing — Sends a pedestrian crossing the road; watch the car slow to a stop
+# Weather — Toggles rain, which degrades GPS signal and adds particle effects
+# Mode buttons — Switch between full autonomy, driver assist (speed only), and manual
+
+# The right panel shows live sensor fusion (LIDAR, RADAR, 8-camera array, GPS), real-time speed, object count, gap distance,
+# and time-to-collision with color-coded warnings.
+
+# The decision log at the bottom streams the planning stack output as events unfold.
