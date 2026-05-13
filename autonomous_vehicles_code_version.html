@@ -1,0 +1,641 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .av-root {
+    font-family: 'Exo 2', sans-serif;
+    background: #0a0e1a;
+    color: #c8d8f0;
+    min-height: 600px;
+    padding: 20px;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .av-root::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(30,60,120,0.08) 39px,
+      rgba(30,60,120,0.08) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 39px,
+      rgba(30,60,120,0.08) 39px,
+      rgba(30,60,120,0.08) 40px
+    );
+    pointer-events: none;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-badge {
+    background: #1a3a6a;
+    border: 1px solid #2a5aaa;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: #4ab4ff;
+    letter-spacing: 2px;
+  }
+
+  .header h1 {
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #e0eeff;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #00e87a;
+    box-shadow: 0 0 8px #00e87a;
+    animation: pulse 1.8s ease-in-out infinite;
+    margin-left: auto;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .canvas-container {
+    position: relative;
+    background: #060b14;
+    border: 1px solid #1a3060;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  canvas#road {
+    display: block;
+    width: 100%;
+  }
+
+  .hud-overlay {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #4ab4ff;
+    line-height: 1.8;
+    pointer-events: none;
+  }
+
+  .hud-overlay span { color: #00e87a; }
+
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-card {
+    background: rgba(10,20,50,0.85);
+    border: 1px solid #1a3060;
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .panel-card h3 {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #4a7acc;
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+
+  .sensor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+
+  .sensor-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: #8ab0d8;
+  }
+
+  .sensor-bar-bg {
+    flex: 1;
+    margin: 0 8px;
+    height: 4px;
+    background: #0d1e3a;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .sensor-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .sensor-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #4ab4ff;
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .speed-display {
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .speed-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 42px;
+    color: #00e87a;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+
+  .speed-unit {
+    font-size: 10px;
+    color: #4a7acc;
+    letter-spacing: 3px;
+    margin-top: 2px;
+  }
+
+  .decision-log {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    line-height: 1.8;
+    max-height: 90px;
+    overflow: hidden;
+  }
+
+  .log-line { color: #4a7acc; }
+  .log-line.warn { color: #f0a030; }
+  .log-line.ok { color: #00e87a; }
+  .log-line.info { color: #4ab4ff; }
+
+  .controls-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ctrl-btn {
+    flex: 1;
+    background: #0d1e3a;
+    border: 1px solid #1a3060;
+    border-radius: 8px;
+    color: #4ab4ff;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 9px 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .ctrl-btn:hover { background: #1a3060; border-color: #2a5aaa; }
+  .ctrl-btn.active { background: #1a3060; border-color: #4ab4ff; color: #00e87a; }
+
+  .mode-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .mode-badge {
+    background: #0d2a12;
+    border: 1px solid #1a5a28;
+    border-radius: 4px;
+    color: #00e87a;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+  }
+
+  .threat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .threat-item {
+    background: #060b14;
+    border: 1px solid #1a3060;
+    border-radius: 6px;
+    padding: 7px 9px;
+    text-align: center;
+  }
+
+  .threat-item .t-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: #4ab4ff;
+  }
+
+  .threat-item .t-lbl {
+    font-size: 9px;
+    color: #4a7acc;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .threat-item.warn .t-val { color: #f0a030; }
+  .threat-item.danger .t-val { color: #ff4a4a; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Autonomous vehicle real-time simulation dashboard showing road canvas, sensor readings, speed, and decision log</h2>
+
+<div class="av-root">
+  <div class="header">
+    <div class="logo-badge">AV · OS · v4.2</div>
+    <h1>Autonomy Stack</h1>
+    <div class="status-dot"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="canvas-container">
+      <canvas id="road" width="380" height="320"></canvas>
+      <div class="hud-overlay" id="hud">
+        LAT <span id="hud-lat">37.4221°</span><br>
+        LON <span id="hud-lon">-122.0841°</span><br>
+        ALT <span id="hud-alt">32m</span><br>
+        HDOP <span id="hud-hdop">0.8</span>
+      </div>
+    </div>
+
+    <div class="side-panel">
+      <div class="panel-card">
+        <h3>Speed</h3>
+        <div class="speed-display">
+          <div class="speed-num" id="speed-val">42</div>
+          <div class="speed-unit">km / h</div>
+        </div>
+        <div class="mode-indicator">
+          <div class="mode-badge" id="mode-badge">AUTO</div>
+          <span style="font-size:10px; color:#4a7acc; letter-spacing:1px;">LANE KEEP · ON</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Sensor Fusion</h3>
+        <div class="sensor-row">
+          <span class="sensor-label">LIDAR</span>
+          <div class="sensor-bar-bg"><div class="sensor-bar-fill" id="bar-lidar" style="width:88%;background:#4ab4ff;"></div></div>
+          <span class="sensor-val" id="val-lidar">88%</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">RADAR</span>
+          <div class="sensor-bar-bg"><div class="sensor-bar-fill" id="bar-radar" style="width:73%;background:#00e87a;"></div></div>
+          <span class="sensor-val" id="val-radar">73%</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">CAM×8</span>
+          <div class="sensor-bar-bg"><div class="sensor-bar-fill" id="bar-cam" style="width:95%;background:#a07aff;"></div></div>
+          <span class="sensor-val" id="val-cam">95%</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sensor-label">GPS</span>
+          <div class="sensor-bar-bg"><div class="sensor-bar-fill" id="bar-gps" style="width:61%;background:#f0a030;"></div></div>
+          <span class="sensor-val" id="val-gps">61%</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Object Detection</h3>
+        <div class="threat-grid">
+          <div class="threat-item" id="t-vehicles">
+            <div class="t-val" id="tv">3</div>
+            <div class="t-lbl">Vehicles</div>
+          </div>
+          <div class="threat-item" id="t-peds">
+            <div class="t-val" id="tp">0</div>
+            <div class="t-lbl">Pedestrians</div>
+          </div>
+          <div class="threat-item" id="t-dist">
+            <div class="t-val" id="td">14m</div>
+            <div class="t-lbl">Gap Ahead</div>
+          </div>
+          <div class="threat-item" id="t-ttc">
+            <div class="t-val" id="ttc">4.2s</div>
+            <div class="t-lbl">TTC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Decision Log</h3>
+        <div class="decision-log" id="dlog">
+          <div class="log-line ok">► MAINTAIN SPEED</div>
+          <div class="log-line info">► LANE CHANGE L-CHK</div>
+          <div class="log-line ok">► CLEAR TO PROCEED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <button class="ctrl-btn active" id="btn-auto" onclick="setMode('auto')">Autonomous</button>
+    <button class="ctrl-btn" id="btn-assist" onclick="setMode('assist')">Driver Assist</button>
+    <button class="ctrl-btn" id="btn-manual" onclick="setMode('manual')">Manual</button>
+    <button class="ctrl-btn" onclick="addHazard()">⚠ Hazard</button>
+    <button class="ctrl-btn" onclick="toggleWeather()">☁ Weather</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('road');
+const ctx = canvas.getContext('2d');
+
+let mode = 'auto';
+let weather = 'clear';
+let tick = 0;
+let egoSpeed = 42;
+let egoLane = 1;
+let laneChangeTimer = 0;
+let hazardActive = false;
+let hazardTimer = 0;
+
+const LANE_X = [65, 125, 185, 245, 305];
+const ROAD_TOP = 0;
+const ROAD_BOTTOM = 320;
+const EGO_Y = 240;
+const EGO_W = 28;
+const EGO_H = 46;
+
+let egoX = LANE_X[egoLane];
+let egoTargetX = egoX;
+
+let vehicles = [
+  { lane: 0, y: 80, speed: 1.1, color: '#ff4a6a' },
+  { lane: 2, y: 50, speed: 0.9, color: '#4ab4ff' },
+  { lane: 3, y: 130, speed: 1.3, color: '#a07aff' },
+];
+
+let particles = [];
+let logLines = [
+  { txt: '► INIT COMPLETE — ALL SYSTEMS GO', cls: 'ok' },
+  { txt: '► PERCEPTION MODULE ACTIVE', cls: 'info' },
+  { txt: '► MAINTAIN SPEED', cls: 'ok' },
+];
+
+function addLog(txt, cls) {
+  logLines.unshift({ txt, cls });
+  if (logLines.length > 8) logLines.pop();
+  const el = document.getElementById('dlog');
+  el.innerHTML = logLines.slice(0, 4).map(l => `<div class="log-line ${l.cls}">${l.txt}</div>`).join('');
+}
+
+function setMode(m) {
+  mode = m;
+  ['auto','assist','manual'].forEach(id => {
+    document.getElementById('btn-' + id).classList.toggle('active', id === m);
+  });
+  const badge = document.getElementById('mode-badge');
+  badge.textContent = { auto: 'AUTO', assist: 'ASSIST', manual: 'MANUAL' }[m];
+  addLog(`► MODE SWITCH → ${m.toUpperCase()}`, 'info');
+}
+
+function addHazard() {
+  hazardActive = true;
+  hazardTimer = 120;
+  vehicles.push({ lane: egoLane, y: 100, speed: 0.2, color: '#ff4a4a', isHazard: true });
+  addLog('► HAZARD DETECTED — EVASIVE ACTION', 'warn');
+  document.getElementById('t-peds').classList.add('danger');
+  document.getElementById('tp').textContent = '1';
+}
+
+function toggleWeather() {
+  weather = weather === 'clear' ? 'rain' : 'clear';
+  addLog(`► WEATHER → ${weather.toUpperCase()}`, 'info');
+}
+
+function spawnParticle() {
+  if (weather !== 'rain') return;
+  particles.push({
+    x: Math.random() * 380,
+    y: -10,
+    vy: 4 + Math.random() * 3,
+    vx: 0.5,
+    alpha: 0.4 + Math.random() * 0.4,
+    len: 8 + Math.random() * 10
+  });
+}
+
+function drawRoad() {
+  ctx.fillStyle = '#08101f';
+  ctx.fillRect(0, 0, 380, 320);
+
+  ctx.strokeStyle = '#1a2a4a';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i < 6; i++) {
+    const x = 40 + i * 60;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 320); ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#2a4a8a';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(40, 0); ctx.lineTo(40, 320); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(340, 0); ctx.lineTo(340, 320); ctx.stroke();
+
+  const dashLen = 30, gap = 20;
+  ctx.strokeStyle = '#1e3a70';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([dashLen, gap]);
+  for (let i = 1; i < 5; i++) {
+    const x = 40 + i * 60;
+    const offset = (tick * 1.5) % (dashLen + gap);
+    ctx.beginPath(); ctx.moveTo(x, -offset); ctx.lineTo(x, 320); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
+function drawVehicle(x, y, w, h, color, isEgo) {
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = color;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x - w/2, y - h/2, w, h, 4);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  if (isEgo) {
+    ctx.fillStyle = 'rgba(0,232,122,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(x, y - h/2 - 30, 40, 60, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(74,180,255,0.3)';
+    ctx.lineWidth = 1;
+    for (let r = 30; r <= 90; r += 30) {
+      ctx.beginPath();
+      ctx.arc(x, y - h/2, r, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawParticles() {
+  ctx.strokeStyle = 'rgba(160,200,255,0.5)';
+  ctx.lineWidth = 0.8;
+  particles.forEach(p => {
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + p.vx * 2, p.y + p.len);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawHazardFlash() {
+  if (!hazardActive) return;
+  const alpha = 0.06 + 0.04 * Math.sin(tick * 0.3);
+  ctx.fillStyle = `rgba(255,70,70,${alpha})`;
+  ctx.fillRect(0, 0, 380, 320);
+}
+
+function updateSensors() {
+  const lidar = 85 + Math.round(Math.sin(tick * 0.07) * 8);
+  const radar = 70 + Math.round(Math.cos(tick * 0.05) * 12);
+  const cam = 92 + Math.round(Math.sin(tick * 0.04) * 5);
+  const gps = weather === 'rain' ? 45 + Math.round(Math.sin(tick * 0.09) * 15) : 58 + Math.round(Math.sin(tick * 0.06) * 10);
+
+  ['lidar','radar','cam','gps'].forEach((k, i) => {
+    const v = [lidar, radar, cam, gps][i];
+    document.getElementById('bar-' + k).style.width = v + '%';
+    document.getElementById('val-' + k).textContent = v + '%';
+  });
+}
+
+function updateHUD() {
+  const lat = 37.4221 + Math.sin(tick * 0.002) * 0.0003;
+  const lon = -122.0841 + Math.cos(tick * 0.002) * 0.0003;
+  document.getElementById('hud-lat').textContent = lat.toFixed(4) + '°';
+  document.getElementById('hud-lon').textContent = lon.toFixed(4) + '°';
+}
+
+function updateSpeed() {
+  if (mode === 'auto') {
+    const nearHazard = hazardActive && hazardTimer > 0;
+    const target = nearHazard ? 18 : 42 + Math.round(Math.sin(tick * 0.02) * 4);
+    egoSpeed += (target - egoSpeed) * 0.04;
+  }
+  document.getElementById('speed-val').textContent = Math.round(egoSpeed);
+
+  const gapAhead = 8 + Math.round(Math.abs(Math.sin(tick * 0.03)) * 20);
+  const ttc = (gapAhead / Math.max(egoSpeed, 1) * 3.6).toFixed(1);
+  document.getElementById('td').textContent = gapAhead + 'm';
+  document.getElementById('ttc').textContent = ttc + 's';
+  document.getElementById('tv').textContent = vehicles.length;
+
+  const ttcEl = document.getElementById('t-ttc');
+  ttcEl.classList.toggle('warn', parseFloat(ttc) < 3);
+  ttcEl.classList.toggle('danger', parseFloat(ttc) < 1.5);
+}
+
+function autoLaneLogic() {
+  if (mode !== 'auto' || laneChangeTimer > 0) return;
+  const nearVeh = vehicles.find(v => v.lane === egoLane && v.y > 60 && v.y < 160);
+  if (nearVeh && Math.random() < 0.03) {
+    const options = [egoLane - 1, egoLane + 1].filter(l => l >= 0 && l < 5);
+    const chosen = options.find(l => !vehicles.find(v => v.lane === l && v.y > 40 && v.y < 220));
+    if (chosen !== undefined) {
+      egoLane = chosen;
+      egoTargetX = LANE_X[egoLane];
+      laneChangeTimer = 80;
+      addLog(`► LANE CHANGE → ${['FAR-L','MID-L','CENTER','MID-R','FAR-R'][egoLane]}`, 'ok');
+    }
+  }
+}
+
+function frame() {
+  tick++;
+  if (laneChangeTimer > 0) laneChangeTimer--;
+  if (hazardTimer > 0) { hazardTimer--; if (hazardTimer === 0) { hazardActive = false; vehicles = vehicles.filter(v => !v.isHazard); document.getElementById('t-peds').classList.remove('danger'); document.getElementById('tp').textContent = '0'; addLog('► HAZARD CLEARED — RESUMING', 'ok'); } }
+
+  egoX += (egoTargetX - egoX) * 0.08;
+
+  vehicles.forEach(v => {
+    v.y += v.speed;
+    if (v.y > 340) { v.y = -60; v.lane = Math.floor(Math.random() * 5); }
+  });
+
+  if (tick % 50 === 0 && Math.random() < 0.3) {
+    vehicles.push({ lane: Math.floor(Math.random() * 5), y: -60, speed: 0.7 + Math.random() * 0.8, color: ['#4ab4ff','#a07aff','#f0a030','#ff4a6a'][Math.floor(Math.random()*4)] });
+    if (vehicles.length > 7) vehicles.shift();
+  }
+
+  if (tick % 40 === 0 && mode === 'auto') {
+    const msgs = [
+      ['► MAINTAIN SPEED', 'ok'],
+      ['► OBSTACLE CLEAR', 'ok'],
+      ['► SPEED LIMIT 60kmh', 'info'],
+      ['► LANE KEEP ACTIVE', 'ok'],
+      ['► TRAFFIC AHEAD — SLOWING', 'warn'],
+      ['► INTERSECTION IN 200m', 'info'],
+      ['► RECALCULATING ROUTE', 'info'],
+    ];
+    const pick = msgs[Math.floor(Math.random() * msgs.length)];
+    addLog(pick[0], pick[1]);
+  }
+
+  spawnParticle();
+  particles.forEach(p => { p.x += p.vx; p.y += p.vy; });
+  particles = particles.filter(p => p.y < 340);
+
+  autoLaneLogic();
+  updateSensors();
+  if (tick % 10 === 0) updateHUD();
+  updateSpeed();
+
+  drawRoad();
+  drawHazardFlash();
+  vehicles.forEach(v => drawVehicle(LANE_X[v.lane], v.y, 24, 40, v.color + 'cc', false));
+  drawVehicle(egoX, EGO_Y, EGO_W, EGO_H, '#00e87a', true);
+  drawParticles();
+
+  if (weather === 'rain' && tick % 15 === 0) {
+    ctx.fillStyle = 'rgba(100,160,220,0.04)';
+    ctx.fillRect(0, 0, 380, 320);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+frame();
+</script>
